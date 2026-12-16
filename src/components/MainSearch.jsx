@@ -1,29 +1,22 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Container, Row, Col, Form, Spinner, Alert } from 'react-bootstrap'
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchJobs } from '../redux/jobsSlice'
 import Job from './Job'
 
-const BASE_URL = 'https://strive-benchmark.herokuapp.com/api/jobs?search='
-
 const MainSearch = () => {
-  const [query, setQuery] = useState('')
-  const [jobs, setJobs] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const dispatch = useDispatch()
+  // i risultati stanno nello store: restano anche se si cambia pagina e si torna qui
+  const { query: lastQuery, results, isLoading, fetchError } = useSelector((state) => state.jobs)
+  const [query, setQuery] = useState(lastQuery)
+  const lastRequest = useRef(null)
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
-    setLoading(true)
-    setError(null)
-    try {
-      const response = await fetch(BASE_URL + query + '&limit=20')
-      if (!response.ok) throw new Error('Errore nel recupero dei lavori')
-      const { data } = await response.json()
-      setJobs(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
+    const testo = query.trim()
+    if (!testo) return
+    lastRequest.current?.abort() // annulla la ricerca precedente se e' ancora in corso
+    lastRequest.current = dispatch(fetchJobs(testo))
   }
 
   return (
@@ -41,11 +34,11 @@ const MainSearch = () => {
           </Form>
         </Col>
         <Col xs={10} className="mx-auto mt-4 mb-5">
-          {loading && <Spinner animation="border" variant="primary" />}
-          {error && <Alert variant="danger">{error}</Alert>}
-          {jobs.map((job) => (
-            <Job key={job._id} data={job} />
-          ))}
+          {isLoading && <Spinner animation="border" variant="primary" />}
+          {fetchError && <Alert variant="danger">{fetchError}</Alert>}
+          {!isLoading &&
+            !fetchError &&
+            results.map((job) => <Job key={job._id} data={job} />)}
         </Col>
       </Row>
     </Container>

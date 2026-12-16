@@ -1,15 +1,11 @@
 import { Row, Col, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-import { addToFavourites, removeFromFavourites } from '../redux/favouritesSlice'
+import { selectIsFavourite, toggleFavourite } from '../redux/favouritesSlice'
 
 const Job = ({ data }) => {
   const dispatch = useDispatch()
-
-  // controlliamo nello store se questo lavoro e' gia' tra i preferiti
-  const isFavourite = useSelector((state) =>
-    state.favourites.list.some((job) => job._id === data._id),
-  )
+  const isFavourite = useSelector(selectIsFavourite(data._id))
 
   return (
     <Row className="job-row align-items-center">
@@ -22,15 +18,13 @@ const Job = ({ data }) => {
         </a>
       </Col>
       <Col xs={2} className="text-end">
-        {isFavourite ? (
-          <Button variant="danger" size="sm" onClick={() => dispatch(removeFromFavourites(data._id))}>
-            Rimuovi
-          </Button>
-        ) : (
-          <Button variant="outline-warning" size="sm" onClick={() => dispatch(addToFavourites(data))}>
-            ★ Salva
-          </Button>
-        )}
+        <Button
+          variant={isFavourite ? 'danger' : 'outline-warning'}
+          size="sm"
+          onClick={() => dispatch(toggleFavourite(data))}
+        >
+          {isFavourite ? 'Rimuovi' : '★ Salva'}
+        </Button>
       </Col>
     </Row>
   )
