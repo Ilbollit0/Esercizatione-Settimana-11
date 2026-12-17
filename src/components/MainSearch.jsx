@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
-import { Container, Row, Col, Form, Spinner, Alert } from 'react-bootstrap'
+import { Container, Row, Col, Form } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchJobs } from '../redux/jobsSlice'
+import FetchSpinner from './common/FetchSpinner'
+import FetchError from './common/FetchError'
 import Job from './Job'
 
 const MainSearch = () => {
@@ -34,8 +36,8 @@ const MainSearch = () => {
           </Form>
         </Col>
         <Col xs={10} className="mx-auto mt-4 mb-5">
-          {isLoading && <Spinner animation="border" variant="primary" />}
-          {fetchError && <Alert variant="danger">{fetchError}</Alert>}
+          {isLoading && <FetchSpinner />}
+          {fetchError && <FetchError error={fetchError} />}
           {!isLoading &&
             !fetchError &&
             results.map((job) => <Job key={job._id} data={job} />)}
